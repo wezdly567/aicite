@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>C++ Solver · Groq</title>
+<style>
+:root{--bg:#0a0c11;--panel:rgba(23,26,35,.72);--border:#272c3b;--text:#e9ebf2;--muted:#8d93a8;--accent:#f55036;--accent2:#ff9248;--code-bg:#0b0d12;--ok:#6fe3a0;--err:#ff7b7b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(900px 520px at 90% -10%,rgba(245,80,54,.20),transparent 60%),radial-gradient(700px 500px at -10% 8%,rgba(79,140,255,.14),transparent 55%),var(--bg);
+  background-attachment:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{max-width:920px;margin:0 auto;padding:22px 20px 4px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px rgba(245,80,54,.35)}
+.title{flex:1;min-width:180px}
+h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:var(--panel);font-size:12.5px;color:var(--muted);max-width:100%}
+.pill i{width:8px;height:8px;border-radius:50%;background:#555c70;flex:none}
+.pill.ok{color:var(--ok)}.pill.ok i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.pill.err{color:var(--err)}.pill.err i{background:var(--err)}
+.pill.busy i{background:var(--accent2);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+main{max-width:920px;margin:0 auto;padding:16px 20px 56px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+label,.lbl{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+input[type=password],input[type=text],select,textarea{width:100%;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:12px 14px;font:inherit;font-size:15px}
+input,textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+textarea{min-height:170px;resize:vertical}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+:is(input,select,textarea):focus{outline:2px solid var(--accent);outline-offset:-1px}
+.field{display:flex;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px;align-items:end}
+.stack{margin-top:14px}
+button{cursor:pointer;border:0;border-radius:12px;font:inherit;font-weight:600;font-size:14px;padding:12px 18px;color:var(--text)}
+.ghost{background:transparent;border:1px solid var(--border)}
+.ghost:hover{border-color:var(--accent2);color:var(--accent2)}
+.go{width:100%;font-size:16px;padding:15px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 28px rgba(245,80,54,.32);transition:transform .15s,filter .15s}
+.go:hover{filter:brightness(1.08)}.go:active{transform:scale(.98)}
+.go:disabled{opacity:.55;cursor:wait}
+.seg{display:flex;background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:3px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:9px 6px;font-size:13px;border-radius:9px}
+.seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.hint{margin:10px 0 0;color:var(--muted);font-size:12.5px}
+.hint a{color:var(--accent2)}
+#status{min-height:20px;font-size:13.5px;color:var(--muted);text-align:center}
+#status.error{color:var(--err)}#status.ok{color:var(--ok)}
+.hidden{display:none!important}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:4px 10px;background:var(--code-bg)}
+.codebox{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--code-bg)}
+.codebar{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 14px;border-bottom:1px solid var(--border);color:var(--muted);font-size:12px}
+.codebar button{padding:7px 12px;font-size:12.5px}
+pre{margin:0;padding:14px 0;overflow:auto;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;-webkit-overflow-scrolling:touch}
+#code{display:block;counter-reset:l;min-width:max-content;padding-right:16px}
+.ln{display:block;position:relative;padding-left:3.6em;min-height:1.6em}
+.ln::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:2.6em;text-align:right;color:#4a5165}
+.kw{color:#c792ea}.typ{color:#82aaff}.std{color:#ffcb6b}.fn{color:#7fdbca}.str{color:#c3e88d}.num{color:#f78c6c}.cmt{color:#5c6773;font-style:italic}.pre{color:#89ddff}
+.expl{font-size:14.5px;line-height:1.65}
+.expl p{margin:0 0 10px}.expl ul{margin:0 0 10px;padding-left:20px}.expl li{margin:3px 0}
+.expl code{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:13px}
+.expl pre.mini{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--code-bg);margin:0 0 10px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media(max-width:560px){header{padding:18px 14px 2px}main{padding:14px 12px 44px}.card{padding:14px}.grid2{grid-template-columns:1fr}}
+.h{display:block;width:100%;text-align:left;margin:6px 0 0;padding:10px 12px;font-weight:400;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.pill{cursor:pointer;font:inherit;font-size:12.5px}button.pill:hover{border-color:var(--accent2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.st{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+.st b{display:block;font-size:18px}.st span{font-size:11px;color:var(--muted)}
+.bar{height:8px;border-radius:9px;background:var(--code-bg);border:1px solid var(--border);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+.chart{display:flex;align-items:flex-end;gap:6px;height:84px;margin-top:14px}
+.chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:10px;color:var(--muted)}
+.chart i{display:block;min-height:2px;border-radius:4px 4px 0 0;background:linear-gradient(var(--accent2),var(--accent))}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.off{opacity:.35}
+.sw{width:28px;height:28px;border-radius:50%;padding:0;border:2px solid transparent}.sw.on{border-color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">C++</div>
+  <div class="title"><h1>C++ Solver</h1><p>Условие задачи → готовое решение на C++ с объяснением</p></div>
+  <button type="button" class="pill" id="profBtn">👤 <span id="profName">Гость</span></button>
+  <div class="pill" id="conn"><i></i><span id="connText">Не подключено</span></div>
+</header>
+
+<main>
+  <section class="card hidden" id="prof" aria-label="Профиль">
+    <div class="field" style="align-items:center">
+      <div class="logo" id="ava" style="flex:none">Г</div>
+      <input type="text" id="pName" maxlength="24" placeholder="Ваше имя" autocomplete="off">
+      <input type="text" id="pLim" inputmode="numeric" style="max-width:110px" title="Дневной лимит токенов" autocomplete="off">
+    </div>
+    <p class="hint" id="lvl"></p>
+    <div class="row" id="themes" style="margin:0 0 4px"></div>
+    <div class="stats" id="stats"></div>
+    <div class="bar"><i id="barI"></i></div>
+    <p class="hint" id="barT"></p>
+    <div class="chart" id="chart"></div>
+    <div class="meta" id="badges" style="margin:14px 0 0"></div>
+    <div class="row"><button type="button" class="ghost" id="pExp">Экспорт</button><button type="button" class="ghost" id="pImp">Импорт</button><button type="button" class="ghost" id="pRst">Сбросить</button><input type="file" id="pFile" accept=".json" class="hidden"></div>
+  </section>
+  <section class="card" aria-label="Подключение к Groq">
+    <label for="key">Groq API Key</label>
+    <div class="field">
+      <input type="password" id="key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="gsk_...">
+      <button type="button" class="ghost" id="eye" aria-label="Показать ключ">👁</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="remember"> Запомнить ключ на этом устройстве</label>
+
+    <div class="grid2">
+      <div><label for="model">Модель</label><select id="model"><option value="auto">Авто — openai/gpt-oss-120b</option></select></div>
+      <button type="button" class="ghost" id="detect">Определить</button>
+    </div>
+
+    <div class="stack hidden" id="effortWrap">
+      <span class="lbl">Глубина размышления</span>
+      <div class="seg" id="effort">
+        <button type="button" data-v="low" class="on">Быстро</button>
+        <button type="button" data-v="medium">Баланс</button>
+        <button type="button" data-v="high">Глубоко</button>
+      </div>
+    </div>
+    <p class="hint">Ключ берите на <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>. Он уходит только на api.groq.com. Модель определяется автоматически: приоритет у gpt-oss-120b, если её нет — берётся лучшая из доступных.</p>
+  </section>
+
+  <section class="card" aria-label="Условие задачи">
+    <label for="task">Условие задачи</label>
+    <textarea id="task" placeholder="Пример: дан массив из n целых чисел, найдите максимальную сумму подмассива без двух соседних элементов..."></textarea>
+    <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="ex">🎲 Пример задачи</button></div>
+    <div class="stack"><span class="lbl">Режим</span>
+      <div class="seg" id="mode"><button type="button" data-v="full" class="on">Решение</button><button type="button" data-v="code">Только код</button><button type="button" data-v="fast">Оптимально</button></div></div>
+    <div class="stack"><label for="sample">Пример ввода/вывода (необязательно)</label><textarea id="sample" style="min-height:70px"></textarea></div>
+  </section>
+
+  <button type="button" class="go" id="solve">⚡ Решить задачу</button>
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <section class="card hidden" id="result" aria-label="Решение">
+    <div class="meta" id="meta"></div>
+    <div class="codebox">
+      <div class="codebar"><span>main.cpp</span><span><button type="button" class="ghost" id="fm" aria-label="Меньше">A−</button> <button type="button" class="ghost" id="fp" aria-label="Больше">A+</button> <button type="button" class="ghost" id="dl">Скачать</button> <button type="button" class="ghost" id="copy">Скопировать код</button></span></div>
+      <pre><code id="code" tabindex="0"></code></pre>
+    </div>
+    <div style="margin-top:18px"><span class="lbl">Объяснение</span><div class="expl" id="expl"></div></div>
+    <div class="row" id="refine"><button type="button" class="ghost" data-q="Оптимизируй решение по скорости и памяти, верни полный код.">⚡ Оптимизировать</button><button type="button" class="ghost" data-q="Найди возможные баги и граничные случаи, исправь и верни полный код.">🐞 Найти баги</button><button type="button" class="ghost" data-q="Добавь краткие комментарии к коду, верни полный код.">💬 Комментарии</button><button type="button" class="ghost" data-q="Объясни решение подробнее по шагам, затем верни тот же код.">📖 Подробнее</button></div>
+  </section>
+  <section class="card hidden" id="histCard" aria-label="История">
+    <div class="codebar" style="border:0;padding:0 0 6px"><span class="lbl" style="margin:0">История · повтор бесплатный</span><button type="button" class="ghost" id="histClr">Очистить</button></div>
+    <div id="hist"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const BASE = "https://api.groq.com/openai/v1";
+const PREFERRED = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "qwen/qwen3-32b"];
+const NON_CHAT = /whisper|tts|guard|safeguard|orpheus|embed|playai|compound|moderation/i;
+const SYSTEM_PROMPT =
+  "Эксперт по олимпиадному C++. Ответ строго: 1) объяснение по-русски, 2-4 предложения + асимптотика; " +
+  "2) один компактный код в ```cpp ``` (C++17, stdin/stdout, без лишних комментариев). Больше ничего.";
+// Лимит ответа зависит от глубины размышления (Groq резервирует его в TPM).
+const MAX_TOK = { low: 1800, medium: 3500, high: 6000 };
+const MODES = {
+  full: { p: SYSTEM_PROMPT, k: 1 },
+  code: { p: "Эксперт по олимпиадному C++. Ответь ТОЛЬКО одним компактным кодом в ```cpp ``` (C++17, stdin/stdout). Без текста.", k: .6 },
+  fast: { p: SYSTEM_PROMPT + " Приоритет: лучшая асимптотика и граничные случаи.", k: 1 }
+};
+
+let models = [];
+let effort = "low";
+let current = "", mode = "full", spent = 0;
+
+/* ---------- Утилиты ---------- */
+const escapeHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const rank = (id) => { const i = PREFERRED.indexOf(id); return i < 0 ? 99 : i; };
+const isOss = (m) => /gpt-oss/.test(m);
+
+function setStatus(text, cls) { const el = $("status"); el.textContent = text; el.className = cls || ""; }
+function setConn(cls, text) { $("conn").className = "pill " + cls; $("connText").textContent = text; }
+const keyOk = (k) => /^gsk_\S{10,}$/.test(k);
+const getKey = () => $("key").value.replace(/[^\x21-\x7E]/g, "");
+
+function store(fn) { try { return fn(); } catch (e) { return null; } }
+
+/* ---------- Разбор ответа ---------- */
+function clean(t) {
+  t = t.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/\r\n/g, "\n");
+  // Разворачиваем \n только если весь ответ пришёл одной строкой (иначе сломаем "\n" внутри кода).
+  if (!t.includes("\n") && t.includes("\\n")) t = t.replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+  return t.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function parseAnswer(raw) {
+  const text = clean(raw);
+  const blocks = [...text.matchAll(/```[\w+#-]*\n?([\s\S]*?)(?:```|$)/g)];
+  if (!blocks.length) return { code: text, expl: "" };
+  const main = blocks.reduce((a, b) => (b[1].length > a[1].length ? b : a));
+  return { code: main[1].trim(), expl: text.replace(main[0], "").replace(/\n{3,}/g, "\n\n").trim() };
+}
+
+/* ---------- Подсветка C++ (один проход по токенам) ---------- */
+const KW = new Set("if else for while do switch case default break continue return goto const constexpr static inline struct class enum union namespace using template typename public private protected virtual override new delete this nullptr true false try catch throw operator sizeof typedef".split(" "));
+const TY = new Set("int long short char bool float double void auto unsigned signed size_t int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t string vector map set multiset multimap unordered_map unordered_set pair tuple queue stack deque priority_queue array bitset list ll".split(" "));
+const STD = new Set(["std", "cin", "cout", "cerr", "endl"]);
+
+function highlightCpp(code) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^[ \t]*#[^\n]*)|(\b0[xX][\da-fA-F']+[uUlL]*|\b\d[\d']*(?:\.\d+)?(?:[eE][+-]?\d+)?[fFuUlL]*)|([A-Za-z_]\w*)/gm;
+  const wrap = (c, t) => escapeHtml(t).split("\n").map((s) => `<span class="${c}">${s}</span>`).join("\n");
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += escapeHtml(code.slice(last, m.index));
+    let c = null;
+    if (m[1]) c = "cmt"; else if (m[2]) c = "str"; else if (m[3]) c = "pre"; else if (m[4]) c = "num";
+    else { const w = m[5]; c = KW.has(w) ? "kw" : TY.has(w) ? "typ" : STD.has(w) ? "std" : code[re.lastIndex] === "(" ? "fn" : null; }
+    out += c ? wrap(c, m[0]) : escapeHtml(m[0]);
+    last = re.lastIndex;
+  }
+  out += escapeHtml(code.slice(last));
+  return out.split("\n").map((l) => `<span class="ln">${l || " "}</span>`).join("");
+}
+
+/* ---------- Мини-markdown для объяснения ---------- */
+function inline(p) {
+  const esc = escapeHtml(p.replace(/^#{1,6}\s*(.+)$/gm, "**$1**"))
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  let html = "", list = false;
+  for (const raw of esc.split("\n")) {
+    const l = raw.trim(), li = l.match(/^(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (li) { if (!list) { html += "<ul>"; list = true; } html += `<li>${li[1]}</li>`; }
+    else { if (list) { html += "</ul>"; list = false; } if (l) html += `<p>${l}</p>`; }
+  }
+  return html + (list ? "</ul>" : "");
+}
+function renderMd(t) {
+  return t.split(/```[\w+#-]*\n?([\s\S]*?)```/).map((p, i) => i % 2 ? `<pre class="mini">${escapeHtml(p.trim())}</pre>` : inline(p)).join("");
+}
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((ok, no) => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); } finally { ta.remove(); }
+  });
+}
+
+/* ---------- Модели: автоопределение ---------- */
+function chosen() {
+  const v = $("model").value;
+  return v === "auto" ? (models[0] || PREFERRED[0]) : v;
+}
+
+function updateEffort() { $("effortWrap").classList.toggle("hidden", !isOss(chosen())); }
+
+async function detect(silent) {
+  const key = getKey();
+  if (!keyOk(key)) { if (!silent) setStatus("Сначала вставьте ключ Groq (начинается с gsk_).", "error"); return; }
+  setConn("busy", "Проверяю ключ…");
+  try {
+    const res = await fetch(BASE + "/models", { headers: { Authorization: "Bearer " + key } });
+    if (!res.ok) throw Object.assign(new Error(), { status: res.status });
+    const j = await res.json();
+    models = (j.data || []).filter((m) => m.active !== false && !NON_CHAT.test(m.id)).map((m) => m.id)
+      .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    if (!models.length) throw new Error("Нет доступных моделей");
+    const prev = $("model").value;
+    $("model").innerHTML = `<option value="auto">Авто — ${escapeHtml(models[0])}</option>` +
+      models.map((id) => `<option value="${escapeHtml(id)}">${escapeHtml(id)}</option>`).join("");
+    if (models.includes(prev)) $("model").value = prev;
+    setConn("ok", `Подключено · ${models.length} моделей`);
+    if (!silent) setStatus("Выбрана модель: " + chosen(), "ok");
+  } catch (e) {
+    models = [];
+    const msg = e.status === 401 ? "Ключ отклонён Groq (401): создайте новый на console.groq.com/keys"
+      : e.status === 403 ? "403: Groq блокирует вашу сеть/регион — включите VPN"
+      : e.status ? "Ошибка Groq " + e.status
+      : e instanceof TypeError ? "Нет связи с api.groq.com (сеть, VPN или блокировщик)" : e.message || "Нет связи с Groq";
+    setConn("err", e.status === 401 ? "Неверный ключ" : e.status ? "Ошибка " + e.status : "Нет связи");
+    if (!silent) setStatus(msg, "error");
+  }
+  updateEffort();
+}
+
+/* ---------- Запрос к Groq ---------- */
+function friendly(res, j) {
+  const msg = (j && j.error && j.error.message) || "";
+  const s = res.status;
+  if (s === 401) return "Неверный API-ключ Groq. Проверьте, что он начинается с gsk_.";
+  if (s === 403) return "Доступ запрещён (возможна блокировка региона или ключа). " + msg;
+  if (s === 413) return "Слишком длинное условие — сократите текст.";
+  if (s === 429) { const w = res.headers.get("retry-after"); return "Лимит запросов Groq" + (w ? `, подождите ${w} с.` : ". Подождите немного."); }
+  if (s >= 500) return "Сервер Groq временно недоступен — повторите через минуту.";
+  return msg.slice(0, 260) || "Ошибка HTTP " + s;
+}
+const isModelErr = (e) => (e.status === 404 || e.status === 400) && /model|decommission|not.?found|does not exist/i.test((e.code || "") + " " + e.message);
+
+async function chat(model, key, task, extra = []) {
+  const body = {
+    model, temperature: 0.2, max_completion_tokens: Math.round((isOss(model) ? MAX_TOK[effort] : 2500) * (extra.length ? 1 : MODES[mode].k)),
+    messages: [{ role: "system", content: extra.length ? SYSTEM_PROMPT : MODES[mode].p }, { role: "user", content: task }, ...extra]
+  };
+  if (isOss(model)) body.reasoning_effort = effort;
+  if (/qwen3-32b/.test(model)) body.reasoning_format = "hidden";
+
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+  try {
+    const res = await fetch(BASE + "/chat/completions", {
+      method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      let j = null; try { j = await res.json(); } catch (e) {}
+      throw Object.assign(new Error(friendly(res, j)), { status: res.status, code: j && j.error && j.error.code });
+    }
+    return await res.json();
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("Таймаут: Groq не ответил за 90 секунд.");
+    if (e instanceof TypeError) throw new Error("Нет связи с api.groq.com — проверьте интернет или откройте файл в обычном браузере.");
+    throw e;
+  } finally { clearTimeout(to); }
+}
+
+const D = () => new Date().toISOString().slice(0, 10);
+const DEF = () => ({ name: "Гость", limit: 20000, solved: 0, hits: 0, prompt: 0, comp: 0, saved: 0, ms: 0, days: {}, modes: {}, theme: 0, fs: 13 });
+let P = Object.assign(DEF(), store(() => JSON.parse(localStorage.getItem("cs_prof"))) || {});
+const f = (n) => (n >= 1e4 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n)));
+const today = () => P.days[D()] || 0;
+const THEMES = [["#f55036", "#ff9248"], ["#4f8cff", "#7fdbca"], ["#a855f7", "#f472b6"], ["#22c55e", "#a3e635"], ["#eab308", "#f97316"]];
+const streak = () => { let n = 0; for (let i = 0; i < 365; i++) { if (P.days[new Date(Date.now() - i * 864e5).toISOString().slice(0, 10)]) n++; else if (i) break; } return n; };
+const EX = ["Дан массив из n чисел. Найдите наибольшую сумму непрерывного подотрезка. n ≤ 2·10^5.",
+  "Дана строка s. Найдите длину наибольшей подстроки без повторяющихся символов.",
+  "Граф из n вершин и m рёбер с неотрицательными весами. Найдите кратчайшие расстояния от вершины 1 до всех остальных.",
+  "Сколькими способами можно разменять сумму N монетами номиналов a1..ak? Ответ по модулю 1e9+7."];
+const LV = [[0, "Новичок"], [3, "Ученик"], [10, "Кодер"], [25, "Мастер"], [60, "Гуру"], [150, "Легенда"]];
+function saveP() { store(() => localStorage.setItem("cs_prof", JSON.stringify(P))); renderProf(); }
+function renderProf() {
+  const tot = P.prompt + P.comp, n = Math.max(1, P.solved), lv = LV.filter((x) => P.solved >= x[0]), nxt = LV[lv.length];
+  $("profName").textContent = P.name; $("ava").textContent = P.name[0].toUpperCase();
+  const th = THEMES[P.theme] || THEMES[0], rs = document.documentElement.style;
+  rs.setProperty("--accent", th[0]); rs.setProperty("--accent2", th[1]); $("code").parentElement.style.fontSize = P.fs + "px";
+  $("themes").innerHTML = THEMES.map((t, i) => `<button type="button" class="sw${i === P.theme ? " on" : ""}" data-i="${i}" style="background:linear-gradient(135deg,${t[0]},${t[1]})" aria-label="Тема ${i + 1}"></button>`).join("");
+  $("lvl").textContent = lv[lv.length - 1][1] + (nxt ? ` · до «${nxt[1]}» ещё ${nxt[0] - P.solved} реш.` : " · максимум");
+  $("stats").innerHTML = [["Решено", P.solved], ["Из кэша", P.hits], ["Токенов всего", f(tot)], ["Сегодня", f(today())],
+    ["Сэкономлено", f(P.saved)], ["Ср. токенов", f(tot / n)], ["Вход / выход", f(P.prompt) + "/" + f(P.comp)], ["Ср. время", (P.ms / n / 1000).toFixed(1) + " с"], ["Серия дней", streak()]]
+    .map((x) => `<div class="st"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+  const pc = Math.min(100, (today() / P.limit) * 100);
+  $("barI").style.width = pc + "%"; $("barT").textContent = `Дневной бюджет: ${today()} из ${P.limit} токенов (${Math.round(pc)}%)`;
+  $("barT").style.color = pc >= 100 ? "var(--err)" : "";
+  const days = [...Array(7)].map((_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5).toISOString().slice(0, 10); return [d.slice(5), P.days[d] || 0]; });
+  const mx = Math.max(1, ...days.map((x) => x[1]));
+  $("chart").innerHTML = days.map((x) => `<div title="${x[1]}"><i style="height:${Math.round((x[1] / mx) * 60)}px"></i>${x[0]}</div>`).join("");
+  $("badges").innerHTML = [["🚀 Первое решение", P.solved >= 1], ["🔟 10 решений", P.solved >= 10], ["♻️ 5 из кэша", P.hits >= 5],
+    ["💰 Сэкономлено 10k", P.saved >= 1e4], ["🧠 Все режимы", Object.keys(P.modes).length >= 3], ["🔥 50k токенов", tot >= 5e4], ["📅 Серия 3 дня", streak() >= 3]]
+    .map((x) => `<span class="chip${x[1] ? "" : " off"}">${x[0]}</span>`).join("");
+}
+
+function show(code, expl, chips) {
+  const o = (expl || "").match(/O\([^)]{1,20}\)/); if (o) chips = [...chips, o[0]];
+  current = code;
+  $("code").innerHTML = highlightCpp(code);
+  $("expl").innerHTML = expl ? renderMd(expl) : "<p>Объяснение не запрошено или не выделено.</p>";
+  $("meta").innerHTML = chips.filter(Boolean).map((x) => `<span class="chip">${escapeHtml(x)}</span>`).join("");
+  $("result").classList.remove("hidden");
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+let hist = store(() => JSON.parse(localStorage.getItem("cs_hist"))) || [];
+function saveHist() {
+  store(() => localStorage.setItem("cs_hist", JSON.stringify(hist)));
+  $("histCard").classList.toggle("hidden", !hist.length);
+  $("hist").innerHTML = hist.map((h, i) => `<button type="button" class="ghost h" data-i="${i}">${escapeHtml(h.t)}</button>`).join("");
+}
+
+async function solve(follow) {
+  if (follow && !current) return;
+  const key = getKey(), task = $("task").value.trim();
+  if (!keyOk(key)) return setStatus("Вставьте ключ Groq (начинается с gsk_).", "error");
+  if (!task) return setStatus("Напишите условие задачи.", "error");
+  const sample = $("sample").value.trim();
+  const q = (task + (sample ? "\nПример:\n" + sample : "")).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").slice(0, 6000);
+  const id = mode + "|" + q + (follow ? "|" + follow : ""), hit = hist.find((h) => h.id === id);
+  if (hit) { P.hits++; P.saved += hit.tok || 0; saveP(); show(hit.code, hit.expl, [hit.model, "из кэша · 0 токенов"]); return setStatus("Готово из кэша — токены не потрачены.", "ok"); }
+
+  if (today() >= P.limit && !confirm("Дневной лимит токенов исчерпан. Продолжить?")) return;
+  const btn = $("solve");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Решаю…';
+  if (!models.length) await detect(true);
+  const first = chosen();
+  const queue = [first, ...models.filter((m) => m !== first)].slice(0, 2);
+  const t0 = Date.now();
+  const tick = setInterval(() => setStatus(`Думаю… ${Math.round((Date.now() - t0) / 1000)} с`, ""), 500);
+  setStatus("Отправляю задачу…", "");
+
+  try {
+    let data = null, used = "", lastErr = null;
+    for (const m of queue) {
+      try { data = await chat(m, key, q, follow ? [{ role: "assistant", content: "```cpp\n" + current + "\n```" }, { role: "user", content: follow }] : []); used = m; break; }
+      catch (e) { lastErr = e; if (!isModelErr(e)) throw e; }
+    }
+    if (!data) throw lastErr || new Error("Не удалось получить ответ.");
+
+    const ch = data.choices && data.choices[0];
+    const text = ch && ch.message && ch.message.content;
+    if (!text || !text.trim()) throw new Error("Пустой ответ: модель израсходовала лимит на размышления. Выберите «Быстро».");
+
+    const { code, expl } = parseAnswer(text);
+    const u = data.usage || {}, sec = ((Date.now() - t0) / 1000).toFixed(1);
+    spent += u.total_tokens || 0;
+    P.solved++; P.prompt += u.prompt_tokens || 0; P.comp += u.completion_tokens || 0; P.ms += Date.now() - t0;
+    P.days[D()] = today() + (u.total_tokens || 0); P.modes[mode] = (P.modes[mode] || 0) + 1; saveP();
+    show(code, expl, [used, sec + " с", u.total_tokens ? u.total_tokens + " ток." : "", spent ? "сессия " + spent : ""]);
+    hist = [{ id, t: (follow ? "↳ " : "") + task.slice(0, 70), code, expl, model: used, tok: u.total_tokens || 0 }, ...hist.filter((h) => h.id !== id)].slice(0, 15);
+    saveHist();
+    if (ch.finish_reason === "length") setStatus("Готово, но ответ обрезан лимитом — выберите «Баланс» для сложной задачи.", "error");
+    else setStatus(used !== first ? `Готово (модель ${first} недоступна, использована ${used}).` : "Готово.", "ok");
+  } catch (e) {
+    setStatus("Ошибка: " + e.message, "error");
+  } finally {
+    clearInterval(tick);
+    btn.disabled = false; btn.textContent = "⚡ Решить задачу";
+  }
+}
+
+/* ---------- События ---------- */
+let timer;
+$("key").addEventListener("input", () => {
+  clearTimeout(timer);
+  const k = getKey();
+  if ($("remember").checked) store(() => localStorage.setItem("groq_key", k));
+  if (keyOk(k)) timer = setTimeout(() => detect(true), 600);
+  else setConn("", "Не подключено");
+});
+$("eye").addEventListener("click", () => { const k = $("key"); k.type = k.type === "password" ? "text" : "password"; });
+$("remember").addEventListener("change", (e) => {
+  store(() => e.target.checked ? localStorage.setItem("groq_key", getKey()) : localStorage.removeItem("groq_key"));
+});
+$("detect").addEventListener("click", () => detect(false));
+$("model").addEventListener("change", updateEffort);
+$("effort").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  effort = b.dataset.v;
+  [...$("effort").children].forEach((x) => x.classList.toggle("on", x === b));
+});
+$("solve").addEventListener("click", () => solve());
+$("mode").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  mode = b.dataset.v;
+  [...$("mode").children].forEach((x) => x.classList.toggle("on", x === b));
+});
+$("hist").addEventListener("click", (e) => {
+  const b = e.target.closest("button"), h = b && hist[b.dataset.i];
+  if (h) show(h.code, h.expl, [h.model, "из истории"]);
+});
+$("refine").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) solve(b.dataset.q); });
+$("themes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { P.theme = +b.dataset.i; saveP(); } });
+$("fm").addEventListener("click", () => { P.fs = Math.max(10, P.fs - 1); saveP(); });
+$("fp").addEventListener("click", () => { P.fs = Math.min(22, P.fs + 1); saveP(); });
+$("ex").addEventListener("click", () => { $("task").value = EX[Math.floor(Math.random() * EX.length)]; $("sample").value = ""; store(() => localStorage.setItem("cs_task", $("task").value)); });
+$("profBtn").addEventListener("click", () => $("prof").classList.toggle("hidden"));
+$("pName").addEventListener("change", (e) => { P.name = e.target.value.trim() || "Гость"; saveP(); });
+$("pLim").addEventListener("change", (e) => { P.limit = Math.max(1000, +e.target.value.replace(/\D/g, "") || 20000); e.target.value = P.limit; saveP(); });
+$("pExp").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ P, hist })], { type: "application/json" })); a.download = "solver-profile.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("pImp").addEventListener("click", () => $("pFile").click());
+$("pFile").addEventListener("change", (e) => {
+  const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); P = Object.assign(DEF(), j.P); hist = Array.isArray(j.hist) ? j.hist.slice(0, 15) : []; $("pName").value = P.name; $("pLim").value = P.limit; saveP(); saveHist(); setStatus("Профиль импортирован.", "ok"); } catch (x) { setStatus("Не удалось прочитать файл профиля.", "error"); } };
+  if (e.target.files[0]) r.readAsText(e.target.files[0]); e.target.value = "";
+});
+$("pRst").addEventListener("click", () => { if (confirm("Сбросить статистику профиля?")) { P = Object.assign(DEF(), { name: P.name, limit: P.limit }); saveP(); } });
+$("histClr").addEventListener("click", () => { hist = []; saveHist(); });
+$("dl").addEventListener("click", () => {
+  if (!current) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([current], { type: "text/plain" })); a.download = "main.cpp"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("task").addEventListener("input", () => store(() => localStorage.setItem("cs_task", $("task").value)));
+$("task").addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") solve(); });
+$("copy").addEventListener("click", () => {
+  if (!current) return;
+  copyText(current).then(
+    () => { $("copy").textContent = "Скопировано ✓"; setTimeout(() => { $("copy").textContent = "Скопировать код"; }, 1600); },
+    () => setStatus("Не удалось скопировать — выделите код вручную.", "error")
+  );
+});
+
+const saved = store(() => localStorage.getItem("groq_key"));
+if (saved) { $("key").value = saved; $("remember").checked = true; detect(true); }
+const draft = store(() => localStorage.getItem("cs_task"));
+if (draft) $("task").value = draft;
+$("pName").value = P.name; $("pLim").value = P.limit;
+renderProf();
+saveHist();
+updateEffort();
+</script>
+</body>
+</html>
